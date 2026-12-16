@@ -10,4 +10,4 @@ A mobile-first web app (PWA) for preparing for the Knights of Columbus Exemplifi
 - Independent study aid, not an official product of the Order.
 - tools/shots.mjs takes phone-width screenshots with Playwright and checks date setting, persistence, installability and the offline cache: node tools/shots.mjs <base-url> <out-dir> [prefix] (run npm ci in tools/ first).
 
-Hosted on DigitalOcean App Platform as a free static site.
+Hosted on DigitalOcean App Platform as a free static site (app sir-knight-prep, id 0d89f136-546a-4f48-948f-d81d130c0930), live at https://sir-knight-prep-w776v.ondigitalocean.app. The app spec is in do-spec.yaml. It builds from this public repo by clone URL, so a push does not redeploy on its own. After pushing, run: doctl apps create-deployment 0d89f136-546a-4f48-948f-d81d130c0930 --wait

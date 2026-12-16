@@ -1,0 +1,19 @@
+name: sir-knight-prep
+region: nyc
+features:
+- buildpack-stack=ubuntu-22
+ingress:
+  rules:
+  - component:
+      name: web
+    match:
+      path:
+        prefix: /
+static_sites:
+- name: web
+  git:
+    repo_clone_url: https://github.com/enewhuis/fourth-degree-prep.git
+    branch: main
+  source_dir: public
+  index_document: index.html
+  catchall_document: index.html
