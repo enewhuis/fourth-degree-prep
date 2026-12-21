@@ -444,7 +444,7 @@
   const NIGHT_FIELDS = [
     { id: "n_time", label: "Arrive by / ceremony starts", ph: "e.g. arrive 9:45, start 10:30" },
     { id: "n_place", label: "Church or hall, address, parking", ph: "Name, address, entrance, parking" },
-    { id: "n_contact", label: "Assembly contact and phone", ph: "Faithful Navigator or council Fourth Degree rep" },
+    { id: "n_contact", label: "Assembly contact and phone", ph: "Name and phone" },
     { id: "n_other", label: "Mass, banquet and anything else asked", ph: "Reservation, guests, times…" }
   ];
 
