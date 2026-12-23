@@ -424,6 +424,9 @@
   function route() {
     if (S.ceremony && !S.checks[ck(S.cycle, 1, 1)]) { S.checks[ck(S.cycle, 1, 1)] = true; save(); }
     const hash = (location.hash || "#today").slice(1);
+    // Stop a running practice timer only when the route actually changes away from the screen that started it
+    // (route() also re-renders the same screen after answers or checkbox changes, which must not stop it).
+    if (timerInt && hash !== timerHash) { clearInterval(timerInt); timerInt = undefined; }
     const parts = hash.split("/");
     let html = "", tab = parts[0];
     if (parts[0] === "lesson") { html = vLesson(+parts[1] || 1, parts[2] != null ? +parts[2] : null); tab = "plan"; }
@@ -453,7 +456,7 @@
     if (t.dataset.check) { S.checks[t.dataset.check] = t.checked; save(); route(); }
     if (t.dataset.ask) { S.asked[t.dataset.ask] = t.checked; save(); }
   });
-  let timerInt;
+  let timerInt, timerHash;
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]");
     if (!b) return;
@@ -501,6 +504,7 @@
     else if (act === "theme") { S.theme = b.dataset.t; save(); applyTheme(); route(); }
     else if (act === "timer") {
       let s = +b.dataset.sec; const el = document.getElementById("timer"); clearInterval(timerInt); b.textContent = "Running…";
+      timerHash = (location.hash || "#today").slice(1);
       timerInt = setInterval(() => { s--; if (el) el.textContent = s + "s"; if (s <= 0) { clearInterval(timerInt); if (el) el.textContent = "Time!"; b.textContent = "Run again"; if (navigator.vibrate) navigator.vibrate(200); } }, 1000);
     } else if (act === "export") {
       copy(JSON.stringify(S)).then(() => toast("Backup copied"));
@@ -509,8 +513,12 @@
     } else if (act === "import-yes") {
       try { const v = JSON.parse(document.getElementById("imp").value); S = Object.assign(blank(), v); save(); closeSheet(); applyTheme(); toast("Restored"); route(); } catch (err) { toast("That text is not a valid backup"); }
     } else if (act === "shareask") {
-      const text = "Questions about my Exemplification of Patriotism:\n" + K.ASK.map((g) => g.h + ":\n" + g.q.map((q) => "• " + q).join("\n")).join("\n\n");
-      if (navigator.share) navigator.share({ text }).catch(() => {}); else copy(text).then(() => toast("Questions copied"));
+      // Export only questions not yet ticked as answered; if every one is ticked, export all so the button still does something.
+      let groups = K.ASK.map((g, gi) => g.q.filter((q, qi) => !S.asked[gi + ":" + qi]).map((q) => "• " + q)).map((qs, gi) => qs.length ? K.ASK[gi].h + ":\n" + qs.join("\n") : "").filter(Boolean);
+      if (!groups.length) groups = K.ASK.map((g) => g.h + ":\n" + g.q.map((q) => "• " + q).join("\n"));
+      const text = "Questions about my Exemplification of Patriotism:\n" + groups.join("\n\n");
+      if (navigator.share) navigator.share({ text }).catch((err) => { if (err && err.name === "AbortError") return; copy(text).then(() => toast("Questions copied")); });
+      else copy(text).then(() => toast("Questions copied"));
     } else if (act === "install" && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
   });
   function copy(text) { if (navigator.clipboard) return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text)); fallbackCopy(text); return Promise.resolve(); }
